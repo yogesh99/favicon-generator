@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>YWLabs - Favicon Generator</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <h1>Favicon Generator</h1>
+        <p class="muted">
+          Upload PNG/JPG/WEBP/BMP/GIF → Generate and Download favicon.ico in all
+          sizes.
+        </p>
+      </header>
+
+      <main>
+        <form id="uploadForm" enctype="multipart/form-data">
+          <label class="file-label">
+            <input type="file" id="fileInput" accept="image/*" required />
+            <span>Select Image File</span>
+          </label>
+          <button class="btn">Generate Favicons</button>
+        </form>
+
+        <div class="error" id="error" style="display: none"></div>
+
+        <div class="result" id="result" style="display: none">
+          <h2>Download</h2>
+
+          <div class="btn-group">
+            <!--  <p><a id="icoLink" class="btn" target="_blank">Download ICO</a></p>-->
+            <p><a id="zipLink" class="btn" target="_blank">Download ZIP</a></p>
+          </div>
+
+          <h3>Preview Sizes</h3>
+          <div id="previews" class="preview-grid"></div>
+        </div>
+      </main>
+      <div class="dev-text">
+        <a
+          href="https://ywlabs.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Developed by Yogesh S Waradkar</a
+        >
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("uploadForm");
+      const errorBox = document.getElementById("error");
+      const result = document.getElementById("result");
+      const previews = document.getElementById("previews");
+      //const icoLink = document.getElementById("icoLink");
+      const zipLink = document.getElementById("zipLink");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorBox.style.display = "none";
+        previews.innerHTML = "";
+
+        const file = document.getElementById("fileInput").files[0];
+        if (!file) return;
+
+        const fd = new FormData();
+        fd.append("file", file);
+
+        const resp = await fetch("/generate", { method: "POST", body: fd });
+        const data = await resp.json();
+        console.log("Data :" + data);
+        if (data.error) {
+          errorBox.style.display = "block";
+          errorBox.textContent = data.error;
+          return;
+        }
+
+        //  icoLink.href = data.ico_url;
+        zipLink.href = data.zip_url;
+
+        previews.innerHTML = "";
+        data.previews.forEach((url) => {
+          const img = document.createElement("img");
+          console.log(img);
+          img.src = url;
+          img.className = "preview-img";
+          previews.appendChild(img);
+        });
+
+        result.style.display = "block";
+      });
+    </script>
+  </body>
+</html>
